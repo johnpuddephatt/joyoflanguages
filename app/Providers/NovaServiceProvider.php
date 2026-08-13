@@ -30,6 +30,13 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     {
         parent::boot();
 
+        // Restores the `LoadingButton` component that Nova 4.35 removed but
+        // outl1ne/nova-settings still renders. See the script for details.
+        Nova::script(
+            "loading-button-shim",
+            resource_path("js/nova/loading-button-shim.js")
+        );
+
         NovaSettings::addSettingsFields([
             Panel::make("Settings", [
                 Text::make("Analytics", "google_analytics_id"),
