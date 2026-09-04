@@ -44,41 +44,88 @@
                                 selectedTimezoneName: null,
                                 selectedTimezone: null,
                                 timezones: {
-                                    'Rome': 0,
-                                    'London': -1,
-                                    'California': -9,
-                                    'New York': -6,
-                                    'Cape Town': 1,
-                                    'Sydney': 10,
-                                    'Perth': 7,
+                                    'Rome': 'Europe/Rome',
+                                    'London': 'Europe/London',
+                                    'California': 'America/Los_Angeles',
+                                    'New York': 'America/New_York',
+                                    'Cape Town': 'Africa/Johannesburg',
+                                    'Sydney': 'Australia/Sydney',
+                                    'Perth': 'Australia/Perth',
                                 },
+                                sourceTimezone: 'Europe/Rome',
                                 dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
                                 rawSessions: {{ Js::from(collect($layout->timetable)->values()) }},
                                 processedLevels: [],
                             
-                                convertTime(originalDay, time, offset) {
+                                // Calendar/clock fields of an instant, as seen in a given IANA timezone
+                                zoneParts(date, timeZone) {
+                                    const parts = new Intl.DateTimeFormat('en-GB', {
+                                        timeZone,
+                                        hourCycle: 'h23',
+                                        year: 'numeric',
+                                        month: '2-digit',
+                                        day: '2-digit',
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                        second: '2-digit',
+                                    }).formatToParts(date).reduce((acc, part) => {
+                                        acc[part.type] = part.value;
+                                        return acc;
+                                    }, {});
+                            
+                                    return {
+                                        year: parseInt(parts.year),
+                                        month: parseInt(parts.month),
+                                        day: parseInt(parts.day),
+                                        hour: parseInt(parts.hour),
+                                        minute: parseInt(parts.minute),
+                                        second: parseInt(parts.second),
+                                    };
+                                },
+                            
+                                // A timezone's UTC offset (ms) at a given instant, DST included
+                                zoneOffset(date, timeZone) {
+                                    const p = this.zoneParts(date, timeZone);
+                                    const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+                                    return asUtc - Math.floor(date.getTime() / 1000) * 1000;
+                                },
+                            
+                                // How far ahead of Italy a city is right now, in minutes. Recomputed on
+                                // each view, so it follows daylight saving in both places instead of
+                                // assuming a fixed gap.
+                                offsetFromSource(timeZone) {
+                                    const now = new Date();
+                                    return (this.zoneOffset(now, timeZone) - this.zoneOffset(now, this.sourceTimezone)) / 60000;
+                                },
+                            
+                                convertTime(originalDay, time, offsetMinutes) {
                                     const dayIndex = this.dayNames.indexOf(originalDay);
-                                    const baseDate = new Date(2024, 0, 1 + dayIndex);
                                     const [hours, minutes] = time.split(':');
-                                    baseDate.setHours(parseInt(hours), parseInt(minutes), 0, 0);
-                                    baseDate.setHours(baseDate.getHours() + offset);
+                            
+                                    // A stand-in week starting Mon 1 Jan 2024, shifted in UTC so the
+                                    // viewer's own timezone never enters into it
+                                    const shifted = new Date(
+                                        Date.UTC(2024, 0, 1 + dayIndex, parseInt(hours), parseInt(minutes)) +
+                                        offsetMinutes * 60000
+                                    );
                             
                                     // Map JS day (0=Sun, 1=Mon, ..., 6=Sat) to our custom order (Mon=0, ..., Sun=6)
-                                    const jsDayIndex = baseDate.getDay();
+                                    const jsDayIndex = shifted.getUTCDay();
                                     const customDayIndex = jsDayIndex === 0 ? 6 : jsDayIndex - 1;
                             
                                     return {
                                         day: this.dayNames[customDayIndex],
-                                        time: baseDate.getHours().toString().padStart(2, '0') + ':' +
-                                            baseDate.getMinutes().toString().padStart(2, '0'),
-                                        sortKey: customDayIndex * 10000 + baseDate.getHours() * 100 + baseDate.getMinutes()
+                                        time: shifted.getUTCHours().toString().padStart(2, '0') + ':' +
+                                            shifted.getUTCMinutes().toString().padStart(2, '0'),
+                                        sortKey: customDayIndex * 10000 + shifted.getUTCHours() * 100 + shifted.getUTCMinutes()
                                     };
                                 },
                             
                                 processSessions() {
                                     // Convert all sessions
+                                    const offsetMinutes = this.offsetFromSource(this.selectedTimezone);
                                     const converted = this.rawSessions.map(session => {
-                                        const result = this.convertTime(session.day, session.start_time, this.selectedTimezone);
+                                        const result = this.convertTime(session.day, session.start_time, offsetMinutes);
                                         const hours = parseInt(result.time.split(':')[0]);
                                         return {
                                             ...session,
@@ -127,19 +174,19 @@
                                     });
                                 }
                             
-                            }" x-init="$watch('selectedTimezone', () => { if (typeof selectedTimezone === 'number') processSessions() })">
+                            }" x-init="$watch('selectedTimezone', () => { if (selectedTimezone) processSessions() })">
 
-                                <div x-show="typeof(selectedTimezone) != 'number'">
+                                <div x-show="!selectedTimezone">
                                     <h3 class="mb-2 text-center font-semibold">Select a location:</h3>
-                                    <template x-for="(offset, timezone) in timezones">
+                                    <template x-for="(zone, timezone) in timezones">
                                         <button
                                             class="bg-beige mb-2 block w-full rounded bg-opacity-30 px-4 py-2 text-center transition hover:bg-opacity-20"
-                                            @click.prevent="selectedTimezoneName = timezone, selectedTimezone = offset"
+                                            @click.prevent="selectedTimezoneName = timezone, selectedTimezone = zone"
                                             x-text="timezone"></button>
                                     </template>
                                 </div>
 
-                                <template x-if="typeof(selectedTimezone) == 'number'">
+                                <template x-if="selectedTimezone">
                                     <div>
                                         <div class="lg: mb-4 flex-row gap-2 lg:flex">
                                             <p class="!leading-tight">We do our best to keep times consistent, but
