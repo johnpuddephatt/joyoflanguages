@@ -19,8 +19,48 @@
         showPrompt: false,
         success: false,
         working: false,
-        submit() {
+        turnstileToken: null,
+        turnstileWidget: null,
+        initTurnstile() {
+            const sitekey = @js(config('services.turnstile.site_key'));
+            if (!sitekey) return;
+            const render = () => {
+                this.turnstileWidget = window.turnstile.render(this.$refs.turnstile, {
+                    sitekey,
+                    appearance: 'interaction-only',
+                    callback: (token) => { this.turnstileToken = token },
+                    'expired-callback': () => { this.turnstileToken = null },
+                    'error-callback': () => { this.turnstileToken = null },
+                });
+            };
+            window.turnstile ? render() : window.addEventListener('turnstile-loaded', render, { once: true });
+        },
+        getTurnstileToken() {
+            // Tokens are single-use, so wait for a fresh one (up to 20s).
+            if (this.turnstileWidget === null || this.turnstileToken) return Promise.resolve(this.turnstileToken);
+            return new Promise((resolve) => {
+                const started = Date.now();
+                const check = setInterval(() => {
+                    if (this.turnstileToken || Date.now() - started > 20000) {
+                        clearInterval(check);
+                        resolve(this.turnstileToken);
+                    }
+                }, 200);
+            });
+        },
+        resetTurnstile() {
+            this.turnstileToken = null;
+            if (this.turnstileWidget !== null) window.turnstile.reset(this.turnstileWidget);
+        },
+        async submit() {
             this.working = true;
+            const turnstileToken = await this.getTurnstileToken();
+            if (this.turnstileWidget !== null && !turnstileToken) {
+                this.error = 'We couldn’t verify you’re human. Please try again.';
+                this.working = false;
+                this.resetTurnstile();
+                return;
+            }
             fetch('{{ route('newsletter.subscribe') }}', {
                     method: 'POST',
                     headers: {
@@ -30,7 +70,8 @@
                     body: JSON.stringify({
                         form_id: '{{ $merged_layout->form_action }}',
                         email: this.email,
-                        tags: this.tags
+                        tags: this.tags,
+                        turnstile_token: turnstileToken
                     })
                 })
                 .catch((error) => {
@@ -56,6 +97,7 @@
                 })
                 .finally(() => {
                     this.working = false
+                    this.resetTurnstile()
                 })
         },
     
@@ -74,7 +116,19 @@
                     console.log('Convertkit error: ', error);
                 })
         },
-    }" x-init="trackFormVisit()">
+    }" x-init="trackFormVisit(); initTurnstile()">
+
+        @if (config('services.turnstile.site_key'))
+            @once
+                @push('footer')
+                    <script>
+                        window.onTurnstileLoad = () => window.dispatchEvent(new Event('turnstile-loaded'));
+                    </script>
+                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async
+                        defer></script>
+                @endpush
+            @endonce
+        @endif
 
         <div x-show="showPrompt" x-cloak @click.self="showPrompt = false"
             class="fixed inset-0 z-[99999] flex items-center justify-center bg-black bg-opacity-80">
@@ -179,6 +233,9 @@
 
                             </x-button>
                         </div>
+
+                        {{-- Kept outside the x-show above so a challenge can still appear for the popup's re-submit --}}
+                        <div class="mb-3 flex justify-center" x-ref="turnstile"></div>
 
                         <div class="mx-auto mb-3 max-w-lg bg-white bg-opacity-75 p-2" x-cloak
                             x-show="success && !showPrompt" x-text="success">
