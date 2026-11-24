@@ -21,23 +21,36 @@
         working: false,
         turnstileToken: null,
         turnstileWidget: null,
+        turnstilePending: false,
         initTurnstile() {
             const sitekey = @js(config('services.turnstile.site_key'));
             if (!sitekey) return;
             const render = () => {
+                // execution: 'execute' = no challenge runs until startTurnstile() is called
+                // (on email focus / submit), and expired tokens aren't auto-refreshed,
+                // so idle tabs and unused forms don't generate challenges.
                 this.turnstileWidget = window.turnstile.render(this.$refs.turnstile, {
                     sitekey,
                     appearance: 'interaction-only',
-                    callback: (token) => { this.turnstileToken = token },
-                    'expired-callback': () => { this.turnstileToken = null },
-                    'error-callback': () => { this.turnstileToken = null },
+                    execution: 'execute',
+                    'refresh-expired': 'never',
+                    callback: (token) => { this.turnstileToken = token; this.turnstilePending = false },
+                    'expired-callback': () => { this.turnstileToken = null; this.turnstilePending = false },
+                    'error-callback': () => { this.turnstileToken = null; this.turnstilePending = false },
                 });
             };
             window.turnstile ? render() : window.addEventListener('turnstile-loaded', render, { once: true });
         },
+        startTurnstile() {
+            if (this.turnstileWidget === null || this.turnstileToken || this.turnstilePending) return;
+            this.turnstilePending = true;
+            window.turnstile.reset(this.turnstileWidget);
+            window.turnstile.execute(this.$refs.turnstile);
+        },
         getTurnstileToken() {
             // Tokens are single-use, so wait for a fresh one (up to 20s).
             if (this.turnstileWidget === null || this.turnstileToken) return Promise.resolve(this.turnstileToken);
+            this.startTurnstile();
             return new Promise((resolve) => {
                 const started = Date.now();
                 const check = setInterval(() => {
@@ -49,8 +62,9 @@
             });
         },
         resetTurnstile() {
+            // Token has been used (or failed); the next submit will request a new one.
             this.turnstileToken = null;
-            if (this.turnstileWidget !== null) window.turnstile.reset(this.turnstileWidget);
+            this.turnstilePending = false;
         },
         async submit() {
             this.working = true;
@@ -182,7 +196,7 @@
                             </div>
 
                             <input class="mx-auto mb-4 block w-full max-w-sm rounded-full px-8 py-3 text-center text-lg"
-                                type="email" x-model="email" name="email"
+                                type="email" x-model="email" name="email" @focus="startTurnstile()"
                                 placeholder="{{ $merged_layout->placeholder }}" />
                             <input type="hidden" name="tags[]" x-model="tags" value="4280400">
                             <div class="mb-3">
