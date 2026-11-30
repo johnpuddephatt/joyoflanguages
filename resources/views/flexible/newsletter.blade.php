@@ -22,34 +22,49 @@
         turnstileToken: null,
         turnstileWidget: null,
         turnstilePending: false,
-        initTurnstile() {
-            const sitekey = @js(config('services.turnstile.site_key'));
-            if (!sitekey) return;
-            const render = () => {
-                // execution: 'execute' = no challenge runs until startTurnstile() is called
-                // (on email focus / submit), and expired tokens aren't auto-refreshed,
-                // so idle tabs and unused forms don't generate challenges.
+        turnstileSitekey: @js(config('services.turnstile.site_key')),
+        loadTurnstileScript() {
+            // Cloudflare's script is only fetched on first interaction with a form,
+            // so ordinary page views (and bots) never touch Turnstile.
+            if (!window.turnstileScriptPromise) {
+                window.turnstileScriptPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+                    script.async = true;
+                    script.onload = resolve;
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                });
+            }
+            return window.turnstileScriptPromise;
+        },
+        async startTurnstile() {
+            if (!this.turnstileSitekey || this.turnstileToken || this.turnstilePending) return;
+            this.turnstilePending = true;
+            try {
+                await this.loadTurnstileScript();
+            } catch (e) {
+                this.turnstilePending = false;
+                return;
+            }
+            if (this.turnstileWidget === null) {
+                // Rendering runs the challenge immediately. Expired tokens aren't
+                // auto-refreshed; the next submit calls reset() to get a new one.
                 this.turnstileWidget = window.turnstile.render(this.$refs.turnstile, {
-                    sitekey,
+                    sitekey: this.turnstileSitekey,
                     appearance: 'interaction-only',
-                    execution: 'execute',
                     'refresh-expired': 'never',
                     callback: (token) => { this.turnstileToken = token; this.turnstilePending = false },
                     'expired-callback': () => { this.turnstileToken = null; this.turnstilePending = false },
                     'error-callback': () => { this.turnstileToken = null; this.turnstilePending = false },
                 });
-            };
-            window.turnstile ? render() : window.addEventListener('turnstile-loaded', render, { once: true });
-        },
-        startTurnstile() {
-            if (this.turnstileWidget === null || this.turnstileToken || this.turnstilePending) return;
-            this.turnstilePending = true;
-            window.turnstile.reset(this.turnstileWidget);
-            window.turnstile.execute(this.$refs.turnstile);
+            } else {
+                window.turnstile.reset(this.turnstileWidget);
+            }
         },
         getTurnstileToken() {
             // Tokens are single-use, so wait for a fresh one (up to 20s).
-            if (this.turnstileWidget === null || this.turnstileToken) return Promise.resolve(this.turnstileToken);
+            if (!this.turnstileSitekey || this.turnstileToken) return Promise.resolve(this.turnstileToken);
             this.startTurnstile();
             return new Promise((resolve) => {
                 const started = Date.now();
@@ -69,7 +84,7 @@
         async submit() {
             this.working = true;
             const turnstileToken = await this.getTurnstileToken();
-            if (this.turnstileWidget !== null && !turnstileToken) {
+            if (this.turnstileSitekey && !turnstileToken) {
                 this.error = 'We couldn’t verify you’re human. Please try again.';
                 this.working = false;
                 this.resetTurnstile();
@@ -130,19 +145,8 @@
                     console.log('Convertkit error: ', error);
                 })
         },
-    }" x-init="trackFormVisit(); initTurnstile()">
+    }" x-init="trackFormVisit()">
 
-        @if (config('services.turnstile.site_key'))
-            @once
-                @push('footer')
-                    <script>
-                        window.onTurnstileLoad = () => window.dispatchEvent(new Event('turnstile-loaded'));
-                    </script>
-                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async
-                        defer></script>
-                @endpush
-            @endonce
-        @endif
 
         <div x-show="showPrompt" x-cloak @click.self="showPrompt = false"
             class="fixed inset-0 z-[99999] flex items-center justify-center bg-black bg-opacity-80">
