@@ -92,12 +92,8 @@ class Post extends Model
     // WARNING: Podcasts and Posts each have this function; @todo move to trait
     public function getWordpressContentAttribute($content)
     {
-        // YouTube embeds
-        $search =
-            "/(?<!href=\")(?:http|https):\/\/(?:www.youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_&;-]+)/smi";
-        $replace =
-            "<iframe loading='lazy' class='w-full h-auto aspect-video' width='560' height='315' src='https://youtube.com/embed/$1' frameborder='0' allowfullscreen></iframe>";
-        $content = preg_replace($search, $replace, $content);
+        // YouTube embeds (preserving any timestamp)
+        $content = \App\Support\YouTube::replaceUrlsWithEmbeds($content);
 
 
         // Vimeo embeds
