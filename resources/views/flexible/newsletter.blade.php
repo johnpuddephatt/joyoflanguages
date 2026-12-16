@@ -7,6 +7,8 @@
         'button_text' => $layout->button_text ?? nova_get_setting('newsletter_button_text', 'Subscribe'),
         'sticker' => $layout->sticker ?? nova_get_setting('newsletter_sticker'),
         'popup_image' => $layout->popup_image ?? nova_get_setting('newsletter_popup_image'),
+        'success_subscribed' => ($layout->success_subscribed ?? null) ?: nova_get_setting('newsletter_success_subscribed') ?: 'You’re now subscribed, thank you!',
+        'success_confirm' => ($layout->success_confirm ?? null) ?: nova_get_setting('newsletter_success_confirm') ?: 'Success! Please check your email to confirm your subscription.',
     ];
 @endphp
 
@@ -115,9 +117,9 @@
                     } else {
                         this.error = false
                         if (json.subscription.state == 'active') {
-                            this.success = 'You’re now subscribed, thank you!'
+                            this.success = @js($merged_layout->success_subscribed)
                         } else {
-                            this.success = 'Success! Please check your email to confirm your subscription.'
+                            this.success = @js($merged_layout->success_confirm)
                         }
                         if (!this.tags.includes(4280402)) {
                             this.showPrompt = true;

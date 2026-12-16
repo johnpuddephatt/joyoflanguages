@@ -70,6 +70,10 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                 Text::make("Sticker", "newsletter_sticker")->help(
                     "Leave blank to hide"
                 ),
+                Text::make("Success message (subscribed)", "newsletter_success_subscribed")
+                    ->help("Shown when the email is already confirmed. Leave blank for the default: “You’re now subscribed, thank you!”"),
+                Text::make("Success message (confirmation needed)", "newsletter_success_confirm")
+                    ->help("Shown when the subscriber must confirm by email. Leave blank for the default: “Success! Please check your email to confirm your subscription.”"),
                 Image::make("Pop-up image", "newsletter_popup_image")
 
             ]),
