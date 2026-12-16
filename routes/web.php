@@ -54,6 +54,13 @@ Route::domain(
         ->name("language.page.show");
 });
 
+// The bare-domain home and blog pages have been retired in favour of the
+// Italian site. Other bare-domain routes (Nova, legacy redirects) remain.
+Route::domain(parse_url(config("app.url"), PHP_URL_HOST))->group(function () {
+    Route::permanentRedirect("/", "https://italian.joyoflanguages.com");
+    Route::permanentRedirect("blog", "https://italian.joyoflanguages.com/blog");
+});
+
 Route::get("posts/{post:slug}", [
     \App\Http\Controllers\PostController::class,
     "show",
