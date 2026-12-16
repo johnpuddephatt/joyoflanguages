@@ -4,13 +4,13 @@
     <div class="container mx-auto flex max-w-none flex-row items-center justify-between max-xl:!px-4 lg:items-start">
         <a class="relative z-20 flex flex-row items-center gap-1 overflow-hidden max-sm:-ml-2 lg:gap-2" href="/">
             @if ($theme == 'alternative_header')
-                @svg('jol-logo-alt', 'h-9 lg:h-12 w-auto')
+                @svg('jol-logo-alt', 'h-9 lg:h-10 2xl:h-12 w-auto')
             @else
-                @svg('jol-logo', ' h-9 lg:h-12 w-auto')
+                @svg('jol-logo', ' h-9 lg:h-10 2xl:h-12 w-auto')
             @endif
 
             @if ($language)
-                <span class="font-logo text-light-teal text-lg uppercase tracking-widest lg:text-2xl">
+                <span class="font-logo text-light-teal text-lg uppercase tracking-widest 2xl:text-2xl">
                     {{ $language->name }}</span>
             @endif
         </a>
