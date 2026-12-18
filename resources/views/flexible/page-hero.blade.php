@@ -17,8 +17,8 @@
             <div class="type-xs max-w-md lg:max-w-lg">@markdown($layout->description)</div>
 
             @if ($layout->badge)
-                <div>
-                    <div class="bg-yellow border-yellow mb-6 mt-4 inline-block rounded-full border-2 bg-opacity-25 px-3">
+                <div class="mt-4 rounded-full bg-white">
+                    <div class="bg-yellow border-yellow  inline-block rounded-full border-2 bg-opacity-25 px-3">
                         {{ $layout->badge }}</div>
                 </div>
             @endif
@@ -88,7 +88,7 @@
     </div>
 
     <svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve"
-        class="pointer-events-none absolute left-0 right-0 top-[17%] h-auto lg:top-0 lg:-z-10"
+        class="pointer-events-none absolute left-0 right-0 top-[20%] h-auto lg:top-0 lg:-z-10"
         viewBox="0 0 2676.7 1530.2">
         @if ($layout->show_shape_1)
             <path fill="#f4af6b"
