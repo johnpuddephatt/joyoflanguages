@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\Facades\Gate;
+use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\Avatar;
 use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Number;
@@ -65,6 +66,8 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     ->maxLength(250)
                     ->enforceMaxLength(),
                 Text::make("Placeholder", "newsletter_placeholder"),
+                Boolean::make("Ask for first name", "newsletter_capture_first_name")
+                    ->help("Adds an optional first name field above the email field. Individual newsletter blocks can override this"),
                 Text::make("Form action", "newsletter_form_action"),
                 Text::make("Button text", "newsletter_button_text"),
                 Text::make("Sticker", "newsletter_sticker")->help(

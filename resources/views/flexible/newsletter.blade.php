@@ -3,6 +3,11 @@
         'title' => $layout->title ?? nova_get_setting('newsletter_title', 'Subscribe to our newsletter'),
         'description' => $layout->description ?? nova_get_setting('newsletter_description', 'Get the latest news and updates from us, straight to your inbox.'),
         'placeholder' => $layout->placeholder ?? nova_get_setting('newsletter_placeholder', 'Your email address'),
+        'capture_first_name' => match ($layout->capture_first_name ?? null) {
+            'yes' => true,
+            'no' => false,
+            default => (bool) nova_get_setting('newsletter_capture_first_name', false),
+        },
         'form_action' => $layout->form_action ?? nova_get_setting('newsletter_form_action'),
         'button_text' => $layout->button_text ?? nova_get_setting('newsletter_button_text', 'Subscribe'),
         'sticker' => $layout->sticker ?? nova_get_setting('newsletter_sticker'),
@@ -16,6 +21,7 @@
 
     <div id="{{ isset($layout) ? $layout->key() : null }}" x-data="{
         email: null,
+        firstName: null,
         tags: [4280400],
         error: false,
         showPrompt: false,
@@ -101,6 +107,7 @@
                     body: JSON.stringify({
                         form_id: '{{ $merged_layout->form_action }}',
                         email: this.email,
+                        first_name: this.firstName,
                         tags: this.tags,
                         turnstile_token: turnstileToken
                     })
@@ -200,6 +207,14 @@
                             <div class="bg-pink mx-auto mb-3 max-w-lg bg-opacity-75 p-2" x-cloak x-show="error"
                                 x-text="error">
                             </div>
+
+                            @if ($merged_layout->capture_first_name)
+                                <input
+                                    class="mx-auto mb-4 block w-full max-w-sm rounded-full px-8 py-3 text-center text-lg"
+                                    type="text" x-model="firstName" name="first_name" maxlength="255"
+                                    autocomplete="given-name" aria-label="Your first name (optional)"
+                                    @focus="startTurnstile()" placeholder="Your first name (optional)" />
+                            @endif
 
                             <input class="mx-auto mb-4 block w-full max-w-sm rounded-full px-8 py-3 text-center text-lg"
                                 type="email" x-model="email" name="email" @focus="startTurnstile()"

@@ -4,6 +4,7 @@ namespace App\Nova\Flexible\Layouts;
 
 use Laravel\Nova\Fields\Heading;
 use Laravel\Nova\Fields\Image;
+use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
@@ -44,6 +45,11 @@ class Newsletter extends Layout
                 ->maxLength(250)
                 ->enforceMaxLength(),
             Text::make('Placeholder'),
+            Select::make('Ask for first name', 'capture_first_name')
+                ->options(['yes' => 'Yes', 'no' => 'No'])
+                ->nullable()
+                ->placeholder('Use site-wide setting')
+                ->help('Adds an optional first name field above the email field. Leave blank to use the site-wide setting'),
             Text::make('Form action'),
             Text::make('Button text'),
             Text::make('Sticker', 'sticker')->help('Leave blank to hide'),

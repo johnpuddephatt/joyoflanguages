@@ -17,6 +17,7 @@ class NewsletterController extends Controller
         $validated = $request->validate([
             'form_id' => ['required', 'regex:/^[A-Za-z0-9-]+$/'],
             'email' => ['required', 'email'],
+            'first_name' => ['nullable', 'string', 'max:255'],
             'tags' => ['array'],
             'tags.*' => ['integer'],
             'turnstile_token' => ['nullable', 'string'],
@@ -32,11 +33,18 @@ class NewsletterController extends Controller
 
         $response = Http::acceptJson()->asJson()->post(
             "https://api.convertkit.com/v3/forms/{$validated['form_id']}/subscribe",
-            [
-                'api_key' => config('services.convertkit.api_key'),
-                'email' => $validated['email'],
-                'tags' => $validated['tags'] ?? [],
-            ]
+            array_merge(
+                [
+                    'api_key' => config('services.convertkit.api_key'),
+                    'email' => $validated['email'],
+                    'tags' => $validated['tags'] ?? [],
+                ],
+                // Only sent when given, so a blank field can't affect a name
+                // ConvertKit already holds for this subscriber.
+                filled($validated['first_name'] ?? null)
+                    ? ['first_name' => $validated['first_name']]
+                    : []
+            )
         );
 
         // Relay ConvertKit's JSON/status so the existing front-end logic
