@@ -13,15 +13,9 @@ use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Repeater;
 use Manogi\Tiptap\Tiptap;
-use Trin4ik\NovaSwitcher\NovaSwitcher;
-use ShuvroRoy\NovaTabs\Tab;
-use ShuvroRoy\NovaTabs\Tabs;
-use ShuvroRoy\NovaTabs\Traits\HasActionsInTabs;
-use ShuvroRoy\NovaTabs\Traits\HasTabs;
 
 class SignOff extends Layout
 {
-    use HasTabs;
     /**
      * The layout's unique identifier
      *

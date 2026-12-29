@@ -2,12 +2,13 @@
 
 namespace App\Nova;
 
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Resource as NovaResource;
 
 abstract class Resource extends NovaResource
 {
-    protected static function applyOrderings($query, array $orderings)
+    protected static function applyOrderings(Builder $query, array $orderings): Builder
     {
         if (empty($orderings) && property_exists(static::class, "orderBy")) {
             $orderings = static::$orderBy;

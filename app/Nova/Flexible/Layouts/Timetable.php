@@ -6,6 +6,7 @@ use App\Nova\Actions\SaveAndResizeImage;
 use App\Nova\Repeater\Button;
 use Illuminate\Support\Facades\Storage;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
+use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Heading;
 use Laravel\Nova\Fields\Textarea;
@@ -15,17 +16,11 @@ use Laravel\Nova\Fields\Repeater;
 use Manogi\Tiptap\Tiptap;
 use Outl1ne\NovaMediaHub\Nova\Fields\MediaHubField;
 use Outl1ne\NovaSimpleRepeatable\SimpleRepeatable;
-use Trin4ik\NovaSwitcher\NovaSwitcher;
-use ShuvroRoy\NovaTabs\Tab;
-use ShuvroRoy\NovaTabs\Tabs;
-use ShuvroRoy\NovaTabs\Traits\HasActionsInTabs;
-use ShuvroRoy\NovaTabs\Traits\HasTabs;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Michielfb\Time\Time;
 
 class Timetable extends Layout
 {
-    use HasTabs;
     /**
      * The layout's unique identifier
      *
@@ -80,7 +75,7 @@ class Timetable extends Layout
                     "bg-yellow" => "Yellow",
                 ])
                 ->stacked(),
-            NovaSwitcher::make("Reverse")->stacked(),
+            Boolean::make("Reverse")->stacked(),
             Select::make("Squiggle?", "squiggle")
                 ->options([
                     null => "Disabled",

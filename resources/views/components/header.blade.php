@@ -77,5 +77,13 @@
     </div>
 </header>
 
-<x-login-link class="bg-blue fixed bottom-4 right-4 z-10 ml-6 mt-2 rounded bg-opacity-20 p-4"
-    redirect-url="{{ route('nova.pages.dashboard') }}" label="Admin login" />
+{{-- Posts to the bare domain rather than using <x-login-link>, which would log in
+     on the language subdomain, where Nova can't see the session cookie. --}}
+@env('local')
+    <form method="POST" action="{{ rtrim(config('app.url'), '/') . route('loginLinkLogin', [], false) }}">
+        <input type="hidden" name="redirect_url" value="{{ route('nova.pages.dashboard') }}">
+        <button class="bg-blue fixed bottom-4 right-4 z-10 ml-6 mt-2 rounded bg-opacity-20 p-4" type="submit">
+            Admin login
+        </button>
+    </form>
+@endenv

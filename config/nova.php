@@ -3,8 +3,6 @@
 use Laravel\Nova\Actions\ActionResource;
 use Laravel\Nova\Http\Middleware\Authenticate;
 use Laravel\Nova\Http\Middleware\Authorize;
-use Laravel\Nova\Http\Middleware\BootTools;
-use Laravel\Nova\Http\Middleware\DispatchServingNovaEvent;
 use Laravel\Nova\Http\Middleware\HandleInertiaRequests;
 use Spatie\ResponseCache\Middlewares\DoNotCacheResponse;
 
@@ -120,8 +118,7 @@ return [
     'middleware' => [
         'web',
         HandleInertiaRequests::class,
-        DispatchServingNovaEvent::class,
-        BootTools::class,
+        'nova:serving',
         DoNotCacheResponse::class,
     ],
 
@@ -130,6 +127,11 @@ return [
         Authenticate::class,
         Authorize::class,
         \App\Http\Middleware\RememberAdmin::class,
+    ],
+
+    'asset_middleware' => [
+        'nova:api',
+        \Illuminate\Http\Middleware\CheckResponseForModifications::class,
     ],
 
     /*

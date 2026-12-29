@@ -30,7 +30,7 @@
         @yield('templatecontent')
     </div>
     @stack('footer')
-    @livewireScripts
+    @livewireScriptConfig
 </body>
 
 </html>

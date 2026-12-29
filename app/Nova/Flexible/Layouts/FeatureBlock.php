@@ -6,6 +6,7 @@ use App\Nova\Actions\SaveAndResizeImage;
 use App\Nova\Repeater\Button;
 use Illuminate\Support\Facades\Storage;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
+use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Heading;
 use Laravel\Nova\Fields\Textarea;
@@ -13,15 +14,9 @@ use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Repeater;
 use Manogi\Tiptap\Tiptap;
-use Trin4ik\NovaSwitcher\NovaSwitcher;
-use ShuvroRoy\NovaTabs\Tab;
-use ShuvroRoy\NovaTabs\Tabs;
-use ShuvroRoy\NovaTabs\Traits\HasActionsInTabs;
-use ShuvroRoy\NovaTabs\Traits\HasTabs;
 
 class FeatureBlock extends Layout
 {
-    use HasTabs;
     /**
      * The layout's unique identifier
      *
@@ -55,7 +50,7 @@ class FeatureBlock extends Layout
     public function fields()
     {
         return [
-            NovaSwitcher::make("Reverse")->stacked(),
+            Boolean::make("Reverse")->stacked(),
             Image::make("Image")
                 ->store(new SaveAndResizeImage())
                 ->preview(function ($value, $disk) {
@@ -90,12 +85,12 @@ class FeatureBlock extends Layout
                     "beige" => "Beige",
                 ])
                 ->stacked(),
-            NovaSwitcher::make("Show sun?", "show_sun")->stacked(),
-            NovaSwitcher::make(
+            Boolean::make("Show sun?", "show_sun")->stacked(),
+            Boolean::make(
                 "Show sun speech bubble?",
                 "show_sun_speech_bubble"
             )->stacked(),
-            NovaSwitcher::make("Show thumb?", "show_thumb")->stacked(),
+            Boolean::make("Show thumb?", "show_thumb")->stacked(),
             Text::make("Speech bubble")
                 ->stacked()
                 ->help("Leave blank to hide"),

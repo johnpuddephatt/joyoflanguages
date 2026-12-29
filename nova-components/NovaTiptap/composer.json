@@ -1,0 +1,44 @@
+{
+  "name": "manogi/nova-tiptap",
+  "version": "3.2.7",
+  "description": "A Laravel Nova tiptap editor field. Local copy of 3.2.6 for Nova 5, with the vulnerable upload routes (CVE-2025-54082) removed.",
+  "keywords": [
+    "laravel",
+    "nova",
+    "tiptap",
+    "vue",
+    "editor"
+  ],
+  "license": "MIT",
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://nova.laravel.com"
+    }
+  ],
+  "require": {
+    "php": "^8.0|^8.1",
+    "laravel/nova": "^4.0|^5.0"
+  },
+  "require-dev": {
+    "orchestra/testbench": "^7.3.0",
+    "phpunit/phpunit": "^9.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "Manogi\\Tiptap\\": "src/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Manogi\\Tiptap\\FieldServiceProvider"
+      ]
+    }
+  },
+  "config": {
+    "sort-packages": true
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
+}

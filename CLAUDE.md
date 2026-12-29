@@ -24,7 +24,7 @@ php artisan test --testsuite=Feature      # One suite
 php artisan test --filter=SomeTest        # A single test class/method
 ```
 
-This is a Laravel 10 / PHP 8 app. Admin uses **Laravel Nova 4** (licensed; pulled from `nova.laravel.com`). Several Composer dependencies come from private/forked VCS repos (`whitecube/nova-flexible-content`, `outl1ne/nova-media-hub`, `jdp/gutentap` as a local path package under `nova-components/`), so `composer install` requires SSH access to those GitHub repos.
+This is a Laravel 12 / PHP 8.2+ app. Admin uses **Laravel Nova 5** (licensed; pulled from `nova.laravel.com`). Several Composer dependencies come from private/forked VCS repos (`whitecube/nova-flexible-content`, `outl1ne/nova-media-hub`, `jdp/gutentap` and a patched copy of `manogi/nova-tiptap` as local path packages under `nova-components/`), so `composer install` requires SSH access to those GitHub repos.
 
 ## Architecture
 

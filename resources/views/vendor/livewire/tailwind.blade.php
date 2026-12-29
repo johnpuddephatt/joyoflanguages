@@ -1,7 +1,5 @@
 <div>
     @if ($paginator->hasPages())
-        @php(isset($this->numberOfPaginatorsRendered[$paginator->getPageName()]) ? $this->numberOfPaginatorsRendered[$paginator->getPageName()]++ : ($this->numberOfPaginatorsRendered[$paginator->getPageName()] = 1))
-
         <nav role="navigation" aria-label="Pagination Navigation" class="flex items-center justify-center">
             <div class="flex flex-1 justify-between sm:hidden">
                 <span>
@@ -67,7 +65,7 @@
                             @if (is_array($element))
                                 @foreach ($element as $page => $url)
                                     <span
-                                        wire:key="paginator-{{ $paginator->getPageName() }}-{{ $this->numberOfPaginatorsRendered[$paginator->getPageName()] }}-page{{ $page }}">
+                                        wire:key="paginator-{{ $paginator->getPageName() }}-page{{ $page }}">
                                         @if ($page == $paginator->currentPage())
                                             <span aria-current="page">
                                                 <span

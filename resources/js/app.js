@@ -1,7 +1,9 @@
-import Alpine from "alpinejs";
-import intersect from "@alpinejs/intersect";
-
-import focus from "@alpinejs/focus";
+// Livewire 3 ships its own Alpine (with the focus and intersect plugins), so
+// use that copy rather than loading a second one.
+import {
+    Livewire,
+    Alpine,
+} from "../../vendor/livewire/livewire/dist/livewire.esm";
 import Swiper from "swiper";
 import { Mousewheel } from "swiper/modules";
 
@@ -17,6 +19,4 @@ const app = createApp();
 window.Swiper = Swiper;
 window.SwiperMousewheel = Mousewheel;
 window.Alpine = Alpine;
-Alpine.plugin(intersect);
-Alpine.plugin(focus);
-Alpine.start();
+Livewire.start();

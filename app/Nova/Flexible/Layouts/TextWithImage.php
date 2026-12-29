@@ -12,7 +12,6 @@ use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Outl1ne\NovaMediaHub\Nova\Fields\MediaHubField;
-use Trin4ik\NovaSwitcher\NovaSwitcher;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
@@ -56,7 +55,7 @@ class TextWithImage extends Layout
 
             MediaHubField::make("Image", "image")->stacked(),
 
-            NovaSwitcher::make("Reverse")->stacked(),
+            Boolean::make("Reverse")->stacked(),
 
             Select::make("Squiggle?", "squiggle")
                 ->options([

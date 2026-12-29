@@ -22,10 +22,7 @@ use Laravel\Nova\Fields\Date;
 use Laravel\Nova\Fields\Heading;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Trix;
-use ShuvroRoy\NovaTabs\Tab;
-use ShuvroRoy\NovaTabs\Tabs;
-use ShuvroRoy\NovaTabs\Traits\HasActionsInTabs;
-use ShuvroRoy\NovaTabs\Traits\HasTabs;
+use Laravel\Nova\Tabs\Tab;
 use Naif\ToggleSwitchField\ToggleSwitchField;
 use Spatie\TagsField\Tags;
 use Laravel\Nova\Fields\Tag;
@@ -37,7 +34,6 @@ use Outl1ne\NovaMediaHub\Nova\Fields\MediaHubField;
 
 class Podcast extends Resource
 {
-    use HasTabs;
     /**
      * The model the resource corresponds to.
      *
@@ -211,13 +207,13 @@ class Podcast extends Resource
                 "published" => ["font-bold", "bg-green-100", "text-green-600"],
             ]),
 
-            \Trin4ik\NovaSwitcher\NovaSwitcher::make("Enabled", "published")
+            Boolean::make("Enabled", "published")
                 ->hideFromIndex()
                 ->default(true)
                 ->help(
                     "Unchecking this option will mark this podcast episode as draft and prevent it from displaying on the site, regardless of the publish date set above."
                 ),
-            Tabs::make("Content", [
+            Tab::group("Content", [
                 Tab::make(__("Article"), [
                     Gutentap::make(
                         "Content",

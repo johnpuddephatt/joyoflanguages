@@ -11,7 +11,6 @@ use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Image;
 use Manogi\Tiptap\Tiptap;
 use Outl1ne\NovaSimpleRepeatable\SimpleRepeatable;
-use Trin4ik\NovaSwitcher\NovaSwitcher;
 
 class Publications extends Layout
 {

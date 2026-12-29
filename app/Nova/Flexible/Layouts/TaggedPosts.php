@@ -7,7 +7,6 @@ use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\File;
-use ShuvroRoy\NovaTabs\Traits\HasTabs;
 use Spatie\Tags\Tag;
 use Spatie\TagsField\Tags;
 use App\Nova\Actions\SaveAndResizeVideo;
@@ -17,7 +16,6 @@ use Illuminate\Support\Facades\Storage;
 
 class TaggedPosts extends Layout
 {
-    use HasTabs;
     /**
      * The layout's unique identifier
      *

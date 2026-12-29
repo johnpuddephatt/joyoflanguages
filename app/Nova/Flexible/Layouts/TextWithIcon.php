@@ -7,7 +7,6 @@ use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\Image;
 
-use Trin4ik\NovaSwitcher\NovaSwitcher;
 
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
@@ -42,7 +41,7 @@ class TextWithIcon extends Layout
     public function fields()
     {
         return [
-            NovaSwitcher::make("Reverse")->stacked(),
+            Boolean::make("Reverse")->stacked(),
 
             Text::make("Title")->stacked(),
 

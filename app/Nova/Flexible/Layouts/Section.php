@@ -12,7 +12,6 @@ use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Image;
 use Manogi\Tiptap\Tiptap;
-use Trin4ik\NovaSwitcher\NovaSwitcher;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Concerns\HasFlexible;
 

@@ -12,7 +12,6 @@ use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Outl1ne\NovaMediaHub\Nova\Fields\MediaHubField;
-use Trin4ik\NovaSwitcher\NovaSwitcher;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
@@ -47,7 +46,7 @@ class TextWithImages extends Layout
     public function fields()
     {
         return [
-            NovaSwitcher::make("Reverse")->stacked(),
+            Boolean::make("Reverse")->stacked(),
 
             Text::make("Title")->stacked(),
 

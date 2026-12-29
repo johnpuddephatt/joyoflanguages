@@ -2,10 +2,10 @@
 
 namespace App\Nova\Flexible\Layouts;
 
+use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\Text;
 use Manogi\Tiptap\Tiptap;
 use Outl1ne\NovaMediaHub\Nova\Fields\MediaHubField;
-use Trin4ik\NovaSwitcher\NovaSwitcher;
 
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
@@ -44,8 +44,8 @@ class TextWithRoundImage extends Layout
     public function fields()
     {
         return [
-            NovaSwitcher::make("Reverse"),
-            NovaSwitcher::make("Large"),
+            Boolean::make("Reverse"),
+            Boolean::make("Large"),
 
             Text::make("Title"),
             Text::make("Subtitle"),

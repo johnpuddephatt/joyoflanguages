@@ -56,7 +56,7 @@ class Hero extends Layout
                         : null;
                 }),
 
-            \Trin4ik\NovaSwitcher\NovaSwitcher::make(
+            Boolean::make(
                 "Show shapes?",
                 "show_shapes"
             ),

@@ -16,5 +16,8 @@ class VerifyCsrfToken extends Middleware
         // full-page response-cached (no per-user CSRF token is rendered).
         "newsletter/subscribe",
         "newsletter/visit",
+        // Local-only login button, posted from the language subdomains to the
+        // bare domain. The package rejects it outside the local environment.
+        "laravel-login-link-login",
     ];
 }
