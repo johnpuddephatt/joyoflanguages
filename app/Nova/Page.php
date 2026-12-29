@@ -96,7 +96,7 @@ class Page extends Resource
                 ->rules("nullable", "string", "max:200")
                 ->hideFromIndex()
                 ->help(
-                    'Redirects to another page. Can be relative or absolute, e.g.: "/blog" or "https://example.com"'
+                    'Redirects to another page. Can be relative or absolute, e.g.: "/blog" or "https://example.com". Anyone logged in to the admin is asked whether to follow the redirect or view the page.'
                 ),
 
             Boolean::make("Redirect override enabled", "redirect_override_enabled")->help('If enabled, the redirect can be overridden by visiting ' . $this->url . '/?preview=' . dechex($this->id * 4001))->hideFromIndex(),

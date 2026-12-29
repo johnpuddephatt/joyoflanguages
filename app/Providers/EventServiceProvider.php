@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\AdminCookie;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -25,6 +27,8 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        Event::listen(Logout::class, fn () => AdminCookie::forget());
+
         \Outl1ne\NovaSettings\Models\Settings::observe(
             \App\Observers\SettingsObserver::class
         );

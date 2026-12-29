@@ -129,6 +129,7 @@ return [
         'nova',
         Authenticate::class,
         Authorize::class,
+        \App\Http\Middleware\RememberAdmin::class,
     ],
 
     /*

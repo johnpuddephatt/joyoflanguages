@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Page;
 use App\Models\Language;
+use App\Support\AdminCookie;
 
 class PageController extends Controller
 {
@@ -94,8 +95,18 @@ class PageController extends Controller
 
         if ($page->redirect) {
 
-            if (!$page->redirect_override_enabled || (!isset($_GET['preview']) || ($_GET['preview'] !== dechex($page->id * 4001)))) {
-                return redirect()->to($page->redirect);
+            if (!$page->redirect_override_enabled || request()->query('preview') !== dechex($page->id * 4001)) {
+                if (!AdminCookie::isAdmin(request())) {
+                    return redirect()->to($page->redirect);
+                }
+
+                // Admins choose between the page and its redirect.
+                if (!request()->has("skip_redirect")) {
+                    return response()->view("redirect-choice", [
+                        "page" => $page,
+                        "previewUrl" => request()->fullUrlWithQuery(["skip_redirect" => 1]),
+                    ]);
+                }
             }
         }
 
