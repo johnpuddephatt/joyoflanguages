@@ -41,6 +41,14 @@ class Posts extends Component
         $this->resetPage();
     }
 
+    public function removeTag($tag)
+    {
+        $this->tags = collect(explode(",", $this->tags))
+            ->filter(fn ($t) => $t !== $tag)
+            ->implode(",");
+        $this->resetPage();
+    }
+
     public function render()
     {
 

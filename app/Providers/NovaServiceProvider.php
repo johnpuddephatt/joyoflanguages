@@ -249,7 +249,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                 
 
                 .fields .simple-repeatable-fields-wrapper {
-                    padding-top: 28px;
+                    padding: 48px 0 12px;
                     margin: 0 -24px;
                 }
 

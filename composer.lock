@@ -12371,12 +12371,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/johnpuddephatt/nova-flexible-content.git",
-                "reference": "d5dcb46d8db547455d3540baaf53ed3a5d18c6ea"
+                "reference": "58aee568488fb0d06bcf7b3f3ee5dc4bae2ac5f5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/johnpuddephatt/nova-flexible-content/zipball/d5dcb46d8db547455d3540baaf53ed3a5d18c6ea",
-                "reference": "d5dcb46d8db547455d3540baaf53ed3a5d18c6ea",
+                "url": "https://api.github.com/repos/johnpuddephatt/nova-flexible-content/zipball/58aee568488fb0d06bcf7b3f3ee5dc4bae2ac5f5",
+                "reference": "58aee568488fb0d06bcf7b3f3ee5dc4bae2ac5f5",
                 "shasum": ""
             },
             "require": {
@@ -12474,7 +12474,7 @@
                     "url": "https://github.com/whitecube"
                 }
             ],
-            "time": "2026-12-29T12:41:27+00:00"
+            "time": "2026-12-29T13:06:02+00:00"
         },
         {
             "name": "zbateson/mail-mime-parser",
