@@ -43,6 +43,7 @@
                             <div class="p-8 pt-4" x-data="{
                                 selectedTimezoneName: null,
                                 selectedTimezone: null,
+                                hideUnsociable: true,
                                 timezones: {
                                     'Rome': 'Europe/Rome',
                                     'London': 'Europe/London',
@@ -121,6 +122,16 @@
                                     };
                                 },
                             
+                                // Collapse classes that start at the same time into one slot with a count
+                                groupByTime(sessions) {
+                                    const slots = [];
+                                    sessions.forEach(({ convertedTime }) => {
+                                        const slot = slots.find(slot => slot.time === convertedTime);
+                                        slot ? slot.count++ : slots.push({ time: convertedTime, count: 1 });
+                                    });
+                                    return slots;
+                                },
+                            
                                 processSessions() {
                                     // Convert all sessions
                                     const offsetMinutes = this.offsetFromSource(this.selectedTimezone);
@@ -132,7 +143,7 @@
                                             convertedDay: result.day,
                                             convertedTime: result.time,
                                             sortKey: result.sortKey,
-                                            visible: hours > 5 && hours < 22
+                                            visible: !this.hideUnsociable || (hours > 5 && hours < 22)
                                         };
                                     });
                             
@@ -162,7 +173,7 @@
                                         // Convert to array and sort days
                                         const dayGroups = Object.entries(byDay).map(([day, sessions]) => ({
                                             day,
-                                            sessions,
+                                            slots: this.groupByTime(sessions),
                                             sortKey: sessions[0].sortKey
                                         })).sort((a, b) => a.sortKey - b.sortKey);
                             
@@ -174,7 +185,8 @@
                                     });
                                 }
                             
-                            }" x-init="$watch('selectedTimezone', () => { if (selectedTimezone) processSessions() })">
+                            }" x-init="$watch('selectedTimezone', () => { if (selectedTimezone) processSessions() });
+                            $watch('hideUnsociable', () => processSessions())">
 
                                 <div x-show="!selectedTimezone">
                                     <h3 class="mb-2 text-center font-semibold">Select a location:</h3>
@@ -211,6 +223,11 @@
                                                 </svg>
                                             </button>
                                         </div>
+                                        <label class="mb-4 flex cursor-pointer flex-row items-center gap-2 text-sm">
+                                            <input type="checkbox" x-model="hideUnsociable"
+                                                class="accent-teal h-4 w-4 shrink-0">
+                                            Hide classes not suited to my timezone
+                                        </label>
                                         <div class="">
                                             <template x-for="levelGroup in processedLevels" :key="levelGroup.level">
                                                 <div class="mb-2" x-data="{ open: false }">
@@ -235,18 +252,24 @@
                                                         class="divide-beige mb-4 divide-y divide-opacity-50">
                                                         <template x-for="dayGroup in levelGroup.dayGroups"
                                                             :key="dayGroup.day">
-                                                            <template
-                                                                x-if="dayGroup.sessions && dayGroup.sessions.length > 0">
-                                                                <div
-                                                                    class="flex flex-row flex-wrap items-center gap-2 py-2">
-                                                                    <div class="mr-auto" x-text="dayGroup.day"></div>
-                                                                    <template
-                                                                        x-for="(session, index) in dayGroup.sessions"
-                                                                        :key="dayGroup.day + '-' + index">
-                                                                        <div x-text="session.convertedTime"
-                                                                            class="bg-light-teal rounded bg-opacity-30 px-2 text-sm">
-                                                                        </div>
-                                                                    </template>
+                                                            <template x-if="dayGroup.slots.length > 0">
+                                                                <div class="flex flex-row items-start gap-4 py-2">
+                                                                    <div class="w-24 shrink-0" x-text="dayGroup.day">
+                                                                    </div>
+                                                                    <div
+                                                                        class="flex flex-1 flex-row flex-wrap gap-2 pt-0.5">
+                                                                        <template x-for="slot in dayGroup.slots"
+                                                                            :key="dayGroup.day + '-' + slot.time">
+                                                                            <div
+                                                                                class="bg-light-teal flex flex-row items-center gap-1 rounded bg-opacity-30 px-2 text-sm">
+                                                                                <span x-text="slot.time"></span>
+                                                                                <span x-show="slot.count > 1"
+                                                                                    x-text="'x' + slot.count"
+                                                                                    :title="slot.count + ' classes at this time'"
+                                                                                    class="bg-blue -mr-1 rounded-full px-1.5 text-xs font-semibold text-white"></span>
+                                                                            </div>
+                                                                        </template>
+                                                                    </div>
                                                                 </div>
                                                             </template>
                                                         </template>
